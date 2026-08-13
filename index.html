@@ -68,12 +68,10 @@ var APP_URL = 'https://script.google.com/macros/s/AKfycbzoVZGlYxcM_66GPU5s5JOWLu
 </div>
 
 <div class="screen" id="gate">
-  <div class="logo">🔑</div>
-  <h2>เข้าสู่ระบบก่อนใช้งาน</h2>
-  <p>Google ยังไม่รู้จักคุณบนเครื่องนี้<br>ทำ 2 ขั้นตอนนี้ครั้งแรกครั้งเดียว:</p>
-  <a class="btn btn-primary" id="loginBtn" href="#" target="_blank" rel="noopener">1️⃣ เข้าสู่ระบบ Google + กดอนุญาต</a>
-  <button class="btn btn-ghost" onclick="loadApp()">2️⃣ กลับมาแล้ว กดโหลดแอปอีกครั้ง</button>
-  <p class="hint">ตอนกดอนุญาตครั้งแรก ถ้าเจอ "Google ยังไม่ได้ตรวจสอบแอปนี้" ให้กด ขั้นสูง → ไปที่… → อนุญาต<br><br>ถ้าลองหลายครั้งแล้วยังไม่ขึ้น ให้ใช้ปุ่ม 1️⃣ เปิดแอปโดยตรง แล้ว "เพิ่มลงหน้าจอโฮม" จากตรงนั้นแทน</p>
+  <div class="logo">📡</div>
+  <h2>เชื่อมต่อไม่ได้</h2>
+  <p>ตรวจสัญญาณอินเทอร์เน็ตแล้วลองอีกครั้ง</p>
+  <button class="btn btn-primary" onclick="loadApp()">↻ ลองอีกครั้ง</button>
 </div>
 
 <iframe id="app" title="บันทึกรายรับ-รายจ่าย" allow="clipboard-write"></iframe>
@@ -89,12 +87,11 @@ var APP_URL = 'https://script.google.com/macros/s/AKfycbzoVZGlYxcM_66GPU5s5JOWLu
     document.getElementById('setup').classList.add('show');
     return;
   }
-  document.getElementById('loginBtn').href = APP_URL;
 
   var appReady = false;
-  var attempt = 0;
+  var redirected = false;
 
-  // แอปจริงจะส่งข้อความนี้มาทันทีที่เปิดสำเร็จ — ถ้าไม่มา แปลว่าใน iframe เป็นหน้า error ของ Google
+  // แอปจริงจะส่งข้อความนี้มาทันทีที่เปิดสำเร็จในกรอบ (โหมดสะอาด ไร้แบนเนอร์)
   window.addEventListener('message', function (ev) {
     if (ev && ev.data === 'mt-app-ready') {
       appReady = true;
@@ -103,41 +100,33 @@ var APP_URL = 'https://script.google.com/macros/s/AKfycbzoVZGlYxcM_66GPU5s5JOWLu
     }
   });
 
+  // โหมดสำรอง: เครื่องนี้เปิดแอปในกรอบไม่ได้ (เช่น บล็อกคุกกี้ข้ามเว็บ / ยังไม่ login)
+  // → พาไปหน้าแอปแบบเต็มหน้าแทน ใช้งานได้เสมอ (login ก็ทำจากตรงนั้นได้เลย)
+  function fallbackToFullPage() {
+    if (appReady || redirected) return;
+    if (!navigator.onLine) { // ไม่มีเน็ต → อย่าเพิ่งพาไปไหน
+      splash.classList.add('hide');
+      gate.classList.add('show');
+      return;
+    }
+    redirected = true;
+    location.replace(APP_URL); // replace = กด back แล้วออกจากแอปได้เลย ไม่วนลูป
+  }
+
   window.loadApp = function () {
-    attempt++;
     appReady = false;
     gate.classList.remove('show');
     splash.classList.remove('hide');
-    // ครั้งคู่: ลอง URL แบบระบุบัญชีแรก (แก้เคสมีหลายบัญชี Google ในเครื่อง)
-    iframe.src = (attempt % 2 === 1)
-      ? APP_URL
-      : APP_URL.replace('/macros/s/', '/macros/u/0/s/');
+    iframe.src = APP_URL;
   };
 
   iframe.addEventListener('load', function () {
-    // รอสัญญาณจากแอปสักครู่ — ถ้าเงียบ = Google ตอบหน้า 401/error
-    setTimeout(function () {
-      if (!appReady) {
-        splash.classList.add('hide');
-        gate.classList.add('show');
-      }
-    }, 2500);
+    // รอสัญญาณจากแอปสักครู่ — ถ้าเงียบ = Google ตอบหน้า 401/login ในกรอบ
+    setTimeout(fallbackToFullPage, 2200);
   });
 
-  // เผื่อโหลดไม่ติดเลย (เน็ตหลุด ฯลฯ)
-  setTimeout(function () {
-    if (!appReady) {
-      splash.classList.add('hide');
-      gate.classList.add('show');
-    }
-  }, 15000);
-
-  // กลับจากไป login แล้วสลับเข้าแอป → โหลดใหม่ให้เองอัตโนมัติ (ไม่ต้องกดปุ่ม 2)
-  document.addEventListener('visibilitychange', function () {
-    if (document.visibilityState === 'visible' && !appReady && gate.classList.contains('show')) {
-      loadApp();
-    }
-  });
+  // เผื่อโหลดไม่ติดเลย
+  setTimeout(fallbackToFullPage, 12000);
 
   loadApp();
 

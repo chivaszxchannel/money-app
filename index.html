@@ -132,6 +132,13 @@ var APP_URL = 'https://script.google.com/macros/s/AKfycbzoVZGlYxcM_66GPU5s5JOWLu
     }
   }, 15000);
 
+  // กลับจากไป login แล้วสลับเข้าแอป → โหลดใหม่ให้เองอัตโนมัติ (ไม่ต้องกดปุ่ม 2)
+  document.addEventListener('visibilitychange', function () {
+    if (document.visibilityState === 'visible' && !appReady && gate.classList.contains('show')) {
+      loadApp();
+    }
+  });
+
   loadApp();
 
   if ('serviceWorker' in navigator) {

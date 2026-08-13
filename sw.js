@@ -1,5 +1,5 @@
 /* Service Worker ของ PWA Shell — แคชเฉพาะไฟล์เปลือกแอป (ตัวข้อมูลจริงอยู่ที่ Apps Script) */
-var CACHE = 'money-shell-v1';
+var CACHE = 'money-shell-v2';
 var SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 
 self.addEventListener('install', function (e) {

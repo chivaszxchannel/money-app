@@ -12,39 +12,37 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="บันทึกเงิน">
 <style>
-:root{ --page:#f4f4f1; --ink:#52514e; --accent:#2a78d6; }
+:root{ --page:#f4f4f1; --ink:#0b0b0b; --ink2:#52514e; --accent:#2a78d6; --surface:#fcfcfb; --line:#e1e0d9; }
 @media (prefers-color-scheme: dark){
-  :root{ --page:#0d0d0d; --ink:#c3c2b7; --accent:#3987e5; }
+  :root{ --page:#0d0d0d; --ink:#ffffff; --ink2:#c3c2b7; --accent:#3987e5; --surface:#1a1a19; --line:#2c2c2a; }
 }
 *{margin:0;padding:0;box-sizing:border-box}
-html,body{height:100%;background:var(--page);font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+html,body{height:100%;background:var(--page);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:var(--ink)}
 #app{position:fixed;inset:0;width:100%;height:100%;border:0;display:block}
-#splash{
+.screen{
   position:fixed;inset:0;background:var(--page);z-index:10;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
-  transition:opacity .35s;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+  padding:28px;text-align:center;transition:opacity .3s;
 }
-#splash.hide{opacity:0;pointer-events:none}
-#splash .logo{width:72px;height:72px;border-radius:22px;background:var(--accent);display:grid;place-items:center;font-size:36px;color:#fff}
-#splash .spin{width:30px;height:30px;border-radius:99px;border:3px solid rgba(120,120,120,.25);border-top-color:var(--accent);animation:sp .8s linear infinite}
+.screen.hide{opacity:0;pointer-events:none}
+.logo{width:72px;height:72px;border-radius:22px;background:var(--accent);display:grid;place-items:center;font-size:36px;color:#fff}
+.spin{width:30px;height:30px;border-radius:99px;border:3px solid rgba(120,120,120,.25);border-top-color:var(--accent);animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
-#splash p{color:var(--ink);font-size:14px}
-#helpbar{
-  position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:20;
-  background:#1c1c1b;color:#f0efec;border-radius:14px;padding:12px 14px;
-  font-size:13px;display:none;align-items:center;gap:10px;
-  box-shadow:0 8px 24px rgba(0,0,0,.3);
+.screen p{color:var(--ink2);font-size:14px;line-height:1.7;max-width:340px}
+.screen h2{font-size:18px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:14px;padding:14px 22px;font-size:15px;font-weight:600;
+  font-family:inherit;cursor:pointer;text-decoration:none;width:min(320px,86vw);
 }
-#helpbar.show{display:flex}
-#helpbar a{color:#8ab8f0;font-weight:600;white-space:nowrap}
-#helpbar button{margin-left:auto;background:none;border:0;color:#9a988f;font-size:16px;cursor:pointer;padding:4px}
-#setup{
-  position:fixed;inset:0;background:var(--page);z-index:30;color:var(--ink);
-  display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;
-  text-align:center;padding:24px;font-size:15px;line-height:1.7;
-}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}
+.hint{font-size:12px;color:var(--ink2);opacity:.8;max-width:330px}
+#setup{display:none}
 #setup.show{display:flex}
-#setup code{background:rgba(120,120,120,.15);border-radius:6px;padding:2px 8px;font-size:13px}
+#gate{display:none}
+#gate.show{display:flex}
+code{background:rgba(120,120,120,.15);border-radius:6px;padding:2px 8px;font-size:13px}
 </style>
 </head>
 <body>
@@ -57,50 +55,84 @@ html,body{height:100%;background:var(--page);font-family:system-ui,-apple-system
 var APP_URL = 'https://script.google.com/macros/s/AKfycbxS0nH2sAAoHQQ4KBWWWMk7RXeOif3RULX-KzL0L4FEg0jcH75Fz_W7v5P3IoWFICLj/exec';
 </script>
 
-<div id="splash">
+<div class="screen" id="splash">
   <div class="logo">📒</div>
   <div class="spin"></div>
   <p>กำลังเปิดแอป…</p>
 </div>
 
-<div id="setup">
+<div class="screen" id="setup">
   <div style="font-size:40px">⚙️</div>
-  <b>ยังไม่ได้ตั้งค่า URL เว็บแอป</b>
-  <div>เปิดไฟล์ <code>index.html</code> แล้ววางลิงก์เว็บแอป Apps Script<br>ของคุณที่บรรทัด <code>var APP_URL = '...'</code></div>
+  <h2>ยังไม่ได้ตั้งค่า URL เว็บแอป</h2>
+  <p>เปิดไฟล์ <code>index.html</code> แล้ววางลิงก์เว็บแอป Apps Script ของคุณที่บรรทัด <code>var APP_URL = '...'</code></p>
+</div>
+
+<div class="screen" id="gate">
+  <div class="logo">🔑</div>
+  <h2>เข้าสู่ระบบก่อนใช้งาน</h2>
+  <p>Google ยังไม่รู้จักคุณบนเครื่องนี้<br>ทำ 2 ขั้นตอนนี้ครั้งแรกครั้งเดียว:</p>
+  <a class="btn btn-primary" id="loginBtn" href="#" target="_blank" rel="noopener">1️⃣ เข้าสู่ระบบ Google + กดอนุญาต</a>
+  <button class="btn btn-ghost" onclick="loadApp()">2️⃣ กลับมาแล้ว กดโหลดแอปอีกครั้ง</button>
+  <p class="hint">ตอนกดอนุญาตครั้งแรก ถ้าเจอ "Google ยังไม่ได้ตรวจสอบแอปนี้" ให้กด ขั้นสูง → ไปที่… → อนุญาต<br><br>ถ้าลองหลายครั้งแล้วยังไม่ขึ้น ให้ใช้ปุ่ม 1️⃣ เปิดแอปโดยตรง แล้ว "เพิ่มลงหน้าจอโฮม" จากตรงนั้นแทน</p>
 </div>
 
 <iframe id="app" title="บันทึกรายรับ-รายจ่าย" allow="clipboard-write"></iframe>
 
-<div id="helpbar">
-  <span>หน้าไม่ขึ้น? เปิดครั้งแรกต้อง login ก่อน:</span>
-  <a id="directLink" href="#" target="_blank" rel="noopener">เปิดลิงก์ตรง</a>
-  <button onclick="document.getElementById('helpbar').classList.remove('show')" aria-label="ปิด">✕</button>
-</div>
-
 <script>
 (function(){
+  var splash = document.getElementById('splash');
+  var gate = document.getElementById('gate');
+  var iframe = document.getElementById('app');
+
   if (!/^https:\/\//.test(APP_URL)) {
-    document.getElementById('splash').classList.add('hide');
+    splash.classList.add('hide');
     document.getElementById('setup').classList.add('show');
     return;
   }
-  var iframe = document.getElementById('app');
-  document.getElementById('directLink').href = APP_URL;
+  document.getElementById('loginBtn').href = APP_URL;
 
-  var loaded = false;
-  iframe.addEventListener('load', function(){
-    loaded = true;
-    setTimeout(function(){ document.getElementById('splash').classList.add('hide'); }, 350);
-  });
-  iframe.src = APP_URL;
+  var appReady = false;
+  var attempt = 0;
 
-  // ถ้า 12 วิแล้วยังไม่ขึ้น → แสดงแถบช่วยเหลือ (เช่น ยังไม่เคย login/กดยอมรับ)
-  setTimeout(function(){
-    if (!loaded) {
-      document.getElementById('splash').classList.add('hide');
-      document.getElementById('helpbar').classList.add('show');
+  // แอปจริงจะส่งข้อความนี้มาทันทีที่เปิดสำเร็จ — ถ้าไม่มา แปลว่าใน iframe เป็นหน้า error ของ Google
+  window.addEventListener('message', function (ev) {
+    if (ev && ev.data === 'mt-app-ready') {
+      appReady = true;
+      splash.classList.add('hide');
+      gate.classList.remove('show');
     }
-  }, 12000);
+  });
+
+  window.loadApp = function () {
+    attempt++;
+    appReady = false;
+    gate.classList.remove('show');
+    splash.classList.remove('hide');
+    // ครั้งคู่: ลอง URL แบบระบุบัญชีแรก (แก้เคสมีหลายบัญชี Google ในเครื่อง)
+    iframe.src = (attempt % 2 === 1)
+      ? APP_URL
+      : APP_URL.replace('/macros/s/', '/macros/u/0/s/');
+  };
+
+  iframe.addEventListener('load', function () {
+    // รอสัญญาณจากแอปสักครู่ — ถ้าเงียบ = Google ตอบหน้า 401/error
+    setTimeout(function () {
+      if (!appReady) {
+        splash.classList.add('hide');
+        gate.classList.add('show');
+      }
+    }, 2500);
+  });
+
+  // เผื่อโหลดไม่ติดเลย (เน็ตหลุด ฯลฯ)
+  setTimeout(function () {
+    if (!appReady) {
+      splash.classList.add('hide');
+      gate.classList.add('show');
+    }
+  }, 15000);
+
+  loadApp();
 
   if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function(){});
